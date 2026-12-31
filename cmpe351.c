@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <unistd.h>
 typedef struct Process {
     int id;
     int burst;
@@ -78,5 +79,64 @@ Process *read_input (const char *filename, int *count)
         printf("Input file is empty\n");
         return NULL;
     }
-return head;
+   return head;
+
 }
+
+
+int main  (int argc, char *argv[])
+{
+    int quantum =0;
+    const char *input_filename=NULL;
+    const char *output_filename=NULL;
+    int option;
+    while ((option=getopt(argc,argv,"t:f:o:"))!=-1)
+    {
+        switch (option)
+        {
+            case 't':
+            {
+                char *endptr;
+                long value = strtol(optarg, &endptr, 10);
+                if (*optarg == '\0' || *endptr !='\0'|| value <1 || value>255){
+                    printf ("Time Quantum is invalid.\n");
+                    return 1;
+                }
+                quantum=(int)value;
+                break;
+            }
+            case 'f':
+            input_filename=optarg;
+            break;
+            case 'o':
+            output_filename=optarg;
+            break;
+            default:
+            printf("Argumemts are invalid.\n");
+            return 1;
+        }
+    }
+    if (quantum == 0||input_filename==NULL||output_filename==NULL||optind!=argc){
+        printf("Usage:./cmpe351 -t quantum -f input.txt -o output.txt\n");
+        return 1;
+    }
+    int count =0;
+    Process *head=read_input(input_filename,&count);
+    if (head==NULL)
+    return 1;
+    printf("Arguments parsed successfully.\n");
+    printf("Time quantum:%d\n", quantum);
+    printf("Input file: %s\n", input_filename);
+    printf("Number of Processes:%d\n", count);
+    while (head!=NULL)
+    {
+        Process *temp=head;
+        head=head->next;
+        free(temp);
+    
+    }
+
+    return 0;
+}
+
+
